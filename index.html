@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Playbook Interaktif: Pembangunan Produk & Keselamatan Reka Bentuk</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@300;400;600;750;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        :root {
+            --bg-blueprint: #0f172a;
+            --grid-line: rgba(255, 255, 255, 0.05);
+            --text-main: #f8fafc;
+            --accent-yellow: #f59e0b;
+            --accent-orange: #ea580c;
+            --card-bg: rgba(30, 41, 59, 0.85);
+            --border-color: #334155;
+            --neu-bg: #0f172a;
+            --neu-shadow-dark: #070a13;
+            --neu-shadow-light: #172441;
+        }
+
+        .light-mode {
+            --bg-blueprint: #f0fdf4;
+            --grid-line: rgba(15, 23, 42, 0.05);
+            --text-main: #0f172a;
+            --accent-yellow: #d97706;
+            --accent-orange: #ea580c;
+            --card-bg: #ffffff;
+            --border-color: #cbd5e1;
+            --neu-bg: #f8fafc;
+            --neu-shadow-dark: #cbd5e1;
+            --neu-shadow-light: #ffffff;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-blueprint);
+            color: var(--text-main);
+            transition: background-color 0.5s ease, color 0.5s ease;
+            scroll-behavior: smooth;
+            background-image: 
+                linear-gradient(var(--grid-line) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+            background-size: 30px 30px;
+            font-size: 17px;
+        }
+
+        /* Language Toggle Logic */
+        body.en-mode .ms-text { display: none !important; }
+        body:not(.en-mode) .en-text { display: none !important; }
+
+        h1, h2, h3, h4, .display-font { font-family: 'Space Grotesk', sans-serif; }
+        .text-accent { color: var(--accent-yellow); }
+        .text-accent-orange { color: var(--accent-orange); }
+        .bg-accent { background-color: var(--accent-yellow); color: #000; }
+        .border-accent { border-color: var(--accent-yellow); }
+
+        .sticky-nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(12px);
+            background-color: rgba(15, 23, 42, 0.9);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .light-mode .sticky-nav { background-color: rgba(248, 250, 252, 0.9); }
+
+        .progress-container { width: 100%; height: 5px; position: fixed; top: 0; z-index: 150; }
+        .progress-bar { height: 5px; background: var(--accent-yellow); width: 0%; }
+
+        .blueprint-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(4px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+        .blueprint-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-yellow);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 0.6s cubic-bezier(0.5, 0, 0, 1); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        .check-item { cursor: pointer; transition: all 0.2s; }
+        .check-item.done { text-decoration: line-through; opacity: 0.5; }
+
+        .loader {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-left-color: var(--accent-yellow);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        #aiOutputContent h3 { color: var(--accent-orange); font-weight: bold; margin-top: 1.5rem; margin-bottom: 0.5rem; font-family: 'Space Grotesk', sans-serif; font-size: 1.25rem; }
+        #aiOutputContent ul { list-style-type: none; padding-left: 0; margin-bottom: 1.5rem; }
+        #aiOutputContent li { margin-bottom: 0.5rem; padding-left: 1.5rem; position: relative; opacity: 0.9; line-height: 1.5; }
+        #aiOutputContent li::before { content: '⚙️'; position: absolute; left: 0; font-size: 0.9em; }
+        #aiOutputContent p { margin-bottom: 1rem; opacity: 0.8; line-height: 1.6; }
+
+        /* Flip Card */
+        .flip-card { background-color: transparent; perspective: 1000px; height: 340px; cursor: pointer; }
+        .flip-card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.8s cubic-bezier(0.4, 0.2, 0.2, 1); transform-style: preserve-3d; }
+        .flip-card:hover .flip-card-inner, .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 0.75rem; padding: 1.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .flip-card-front { background: var(--card-bg); border: 1px solid var(--border-color); box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+        .flip-card-back { background: rgba(15, 23, 42, 0.98); border: 2px solid var(--accent-yellow); transform: rotateY(180deg); box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3); }
+        .light-mode .flip-card-back { background: #ffffff; border: 2px solid var(--accent-yellow); }
+
+        /* Neumorphism */
+        .neumorphic { background-color: var(--neu-bg); box-shadow: 8px 8px 16px var(--neu-shadow-dark), -8px -8px 16px var(--neu-shadow-light); border-radius: 1.25rem; border: 1px solid rgba(255, 255, 255, 0.05); }
+        .light-mode .neumorphic { border: 1px solid rgba(255, 255, 255, 0.5); }
+        .neumorphic-btn { background-color: var(--neu-bg); box-shadow: 5px 5px 10px var(--neu-shadow-dark), -5px -5px 10px var(--neu-shadow-light); border-radius: 0.75rem; transition: all 0.2s ease-in-out; color: var(--text-main); cursor: pointer; border: 1px solid transparent; }
+        .neumorphic-btn:hover { box-shadow: 7px 7px 14px var(--neu-shadow-dark), -7px -7px 14px var(--neu-shadow-light); transform: translateY(-2px); }
+        .neumorphic-btn:active, .neumorphic-btn.selected { box-shadow: inset 5px 5px 10px var(--neu-shadow-dark), inset -5px -5px 10px var(--neu-shadow-light); transform: translateY(1px); color: var(--accent-yellow); border: 1px solid var(--accent-yellow); }
+        .neumorphic-inset { background-color: var(--neu-bg); box-shadow: inset 6px 6px 12px var(--neu-shadow-dark), inset -6px -6px 12px var(--neu-shadow-light); border-radius: 1rem; }
+
+        .toggle-content { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .toggle-content.is-open { grid-template-rows: 1fr; }
+        .toggle-inner { overflow: hidden; }
+
+        /* Chatbot */
+        .chat-widget { position: fixed; bottom: 5.5rem; right: 2rem; width: 350px; max-height: 500px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 1rem; box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: flex; flex-direction: column; z-index: 200; transform: translateY(20px); opacity: 0; pointer-events: none; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); backdrop-filter: blur(10px); overflow: hidden; }
+        .chat-widget.active { transform: translateY(0); opacity: 1; pointer-events: auto; }
+        .chat-header { background: linear-gradient(135deg, var(--accent-orange), var(--accent-yellow)); color: #000; padding: 1rem; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+        .chat-body { padding: 1rem; flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 1rem; max-height: 280px; }
+        .chat-msg { max-width: 85%; padding: 0.85rem; border-radius: 0.75rem; font-size: 0.9rem; line-height: 1.5; animation: fadeIn 0.3s ease; }
+        .bot-msg { background-color: var(--neu-bg); color: var(--text-main); border-bottom-left-radius: 0; align-self: flex-start; border: 1px solid var(--border-color); }
+        .user-msg { background-color: var(--accent-yellow); color: #000; border-bottom-right-radius: 0; align-self: flex-end; }
+        .chat-options { padding: 1rem; border-top: 1px solid var(--border-color); background-color: rgba(0,0,0,0.15); display: flex; flex-direction: column; gap: 0.5rem; }
+        .faq-btn { background: transparent; border: 1px solid var(--accent-yellow); color: var(--accent-yellow); padding: 0.65rem; border-radius: 0.5rem; font-size: 0.85rem; text-align: left; cursor: pointer; transition: all 0.2s; }
+        .faq-btn:hover { background: var(--accent-yellow); color: #000; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="progress-container"><div class="progress-bar" id="myBar"></div></div>
+
+    <div class="fixed bottom-8 right-8 z-[200] flex flex-col gap-4">
+        <!-- Language Toggle -->
+        <button onclick="toggleLang()" class="p-4 rounded-full bg-blue-500 shadow-2xl hover:scale-110 transition-transform flex items-center justify-center" title="Tukar Bahasa / Change Language">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" /></svg>
+        </button>
+        <!-- Chatbot -->
+        <button onclick="toggleChat()" class="p-4 rounded-full bg-accent shadow-2xl hover:scale-110 transition-transform flex items-center justify-center" title="Bantuan FAQ">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
+        </button>
+        <!-- Theme Toggle -->
+        <button onclick="toggleTheme()" class="p-4 rounded-full bg-[var(--card-bg)] border border-[var(--border-color)] shadow-2xl hover:scale-110 transition-transform flex items-center justify-center" title="Tukar Tema">
+            <svg id="theme-icon" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-[var(--text-main)]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707M17.657 17.657l-.707-.707M6.343 6.343l-.707-.707M12 5a7 7 0 000 14 7 7 0 000-14z" /></svg>
+        </button>
+    </div>
+
+    <!-- FAQ Chatbot Widget -->
+    <div id="chatWidget" class="chat-widget">
+        <div class="chat-header">
+            <span class="flex items-center gap-2 ms-text">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg> Asisten Reka Bentuk
+            </span>
+            <span class="flex items-center gap-2 en-text">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg> Design Assistant
+            </span>
+            <button onclick="toggleChat()" class="text-black hover:opacity-70 focus:outline-none"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg></button>
+        </div>
+        <div id="chatBody" class="chat-body text-base">
+            <div class="chat-msg bot-msg ms-text">Salam Pengajar! Saya di sini untuk membantu tentang topik **Pembangunan Produk & Keselamatan**. Apa yang ingin anda ketahui?</div>
+            <div class="chat-msg bot-msg en-text">Greetings! I am here to help with **Product Development & Safety**. What would you like to know?</div>
+        </div>
+        <div id="chatOptions" class="chat-options">
+            <button onclick="askFaq('q1')" class="faq-btn ms-text">Kenapa cerek EcoBoil-C rosak?</button>
+            <button onclick="askFaq('q2')" class="faq-btn ms-text">Apa itu COGS?</button>
+            <button onclick="askFaq('q3')" class="faq-btn ms-text">Pelatih tak pandai lukis 3D (CAD)?</button>
+            <button onclick="askFaq('q4')" class="faq-btn ms-text">Macam mana nak sahkan idea laku?</button>
+
+            <button onclick="askFaq('q1')" class="faq-btn en-text">Why did the EcoBoil-C fail?</button>
+            <button onclick="askFaq('q2')" class="faq-btn en-text">What is COGS?</button>
+            <button onclick="askFaq('q3')" class="faq-btn en-text">Trainees can't draw 3D (CAD)?</button>
+            <button onclick="askFaq('q4')" class="faq-btn en-text">How to validate a product idea?</button>
+        </div>
+        <div class="p-3 border-t border-[var(--border-color)] bg-black/20 flex gap-2">
+            <input type="text" id="chatInput" placeholder="Tanya soalan teknikal..." class="flex-grow bg-[var(--bg-blueprint)] border border-[var(--border-color)] text-[var(--text-main)] px-3 py-2 rounded-lg outline-none focus:border-[var(--accent-yellow)] text-sm" onkeypress="handleChatKeyPress(event)">
+            <button onclick="sendCustomMessage()" class="bg-accent text-black px-3 py-2 rounded-lg font-bold hover:scale-105 transition-transform flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transform rotate-90" viewBox="0 0 20 20" fill="currentColor"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" /></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Header / Hero -->
+    <header class="relative min-h-[90vh] flex flex-col justify-center items-center text-center px-6 border-b-4 border-[var(--accent-yellow)] overflow-hidden">
+        <div class="absolute inset-0 flex items-center justify-center opacity-5 pointer-events-none">
+            <svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><path d="M3 9h18"></path><path d="M9 21V9"></path></svg>
+        </div>
+        
+        <span class="text-accent uppercase tracking-[0.4em] text-sm font-bold mb-6 relative z-10">
+            <span class="ms-text">IQC20083: Pembangunan Produk</span>
+            <span class="en-text">IQC20083: Product Development</span>
+        </span>
+        
+        <h1 class="text-4xl md:text-6xl lg:text-7xl font-extrabold mb-6 display-font tracking-tighter leading-tight relative z-10">
+            <span class="ms-text">DARI LAKARAN KE<br><span class="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-orange-500">PASARAN REALITI</span></span>
+            <span class="en-text">FROM SKETCH TO<br><span class="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-orange-500">MARKET REALITY</span></span>
+        </h1>
+        
+        <p class="text-lg md:text-2xl font-light opacity-90 max-w-3xl mb-10 relative z-10">
+            <span class="ms-text">Mengelak kegagalan reka bentuk berbahaya dan memahami laluan sebenar pembuatan produk mengikut piawaian industri.</span>
+            <span class="en-text">Avoiding dangerous design failures and understanding the true path of manufacturing according to industry standards.</span>
+        </p>
+        
+        <div class="flex gap-4 justify-center flex-wrap relative z-10">
+            <a href="#mitos-realiti" class="bg-transparent border border-accent-yellow text-accent px-6 py-3 rounded-full text-sm font-bold uppercase tracking-widest hover:bg-white/10 transition-colors">
+                <span class="ms-text">Buka Kajian Kes</span>
+                <span class="en-text">Open Case Study</span>
+            </a>
+            <a href="#ai-lab" class="bg-accent text-black px-6 py-3 rounded-full text-sm font-bold uppercase tracking-widest hover:bg-white transition-colors">
+                <span class="ms-text">Makmal Inovasi SCAMPER</span>
+                <span class="en-text">SCAMPER Innovation Lab</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="sticky-nav px-6 py-4 flex justify-between items-center transition-colors">
+        <div class="text-lg md:text-xl font-bold display-font tracking-widest uppercase">
+            <span class="ms-text">Modul <span class="text-accent">Prototaip</span></span>
+            <span class="en-text"><span class="text-accent">Prototype</span> Module</span>
+        </div>
+        <div class="hidden lg:flex space-x-6 text-xs uppercase tracking-[0.2em] font-bold">
+            <a href="#mitos-realiti" class="hover:text-accent transition-colors">
+                <span class="ms-text">Kajian Kes</span>
+                <span class="en-text">Case Study</span>
+            </a>
+            <a href="#garis-panduan" class="hover:text-accent transition-colors">
+                <span class="ms-text">Konsep Teras</span>
+                <span class="en-text">Core Concepts</span>
+            </a>
+            <a href="#6-elemen" class="hover:text-accent transition-colors">SCAMPER</a>
+            <a href="#simulasi" class="hover:text-accent transition-colors">
+                <span class="ms-text">Biasa vs Pakar</span>
+                <span class="en-text">Novice vs Pro</span>
+            </a>
+            <a href="#audit" class="hover:text-accent transition-colors">Audit</a>
+        </div>
+    </nav>
+
+    <!-- Mitos vs Realiti Section -->
+    <section id="mitos-realiti" class="py-20 px-6 max-w-6xl mx-auto relative">
+        <div class="text-center mb-16 reveal">
+            <span class="text-accent text-sm font-bold tracking-widest uppercase">
+                <span class="ms-text">Pemecah Kebuntuan Minda</span>
+                <span class="en-text">Mindset Breakers</span>
+            </span>
+            <h2 class="text-3xl md:text-4xl font-bold display-font mt-2 mb-4">
+                <span class="ms-text">Mitos vs Realiti Pembangunan Produk</span>
+                <span class="en-text">Myths vs Reality in Product Development</span>
+            </h2>
+            <p class="opacity-80 font-light max-w-2xl mx-auto text-base">
+                <span class="ms-text">Kesilapan kecil dalam reka bentuk bahan boleh membawa padah. Mari kita rungkai salah faham pelatih tentang proses penciptaan produk sebenar.</span>
+                <span class="en-text">A small material design flaw can be disastrous. Let's debunk common trainee misconceptions about the real product creation process.</span>
+            </p>
+        </div>
+
+        <div class="grid lg:grid-cols-3 gap-6 relative z-10">
+            <!-- Mitos 1 -->
+            <div class="blueprint-card p-8 rounded-xl reveal flex flex-col h-full border-t-4 border-t-red-500">
+                <div class="text-red-500 font-bold uppercase tracking-wider text-xs mb-2 ms-text">Mitos #1</div>
+                <div class="text-red-500 font-bold uppercase tracking-wider text-xs mb-2 en-text">Myth #1</div>
+                <h3 class="text-xl font-bold mb-3 display-font ms-text">Prototaip Pertama Mesti Sempurna</h3>
+                <h3 class="text-xl font-bold mb-3 display-font en-text">First Prototype Must Be Perfect</h3>
+                <p class="text-sm opacity-80 leading-relaxed font-light flex-grow mb-4 ms-text">Pelatih takut bermula kerana beranggapan mereka perlu terus menghasilkan produk siap menggunakan mesin CNC atau 3D Printer.</p>
+                <p class="text-sm opacity-80 leading-relaxed font-light flex-grow mb-4 en-text">Trainees fear starting because they assume they must immediately produce a finished product using CNC machines or 3D Printers.</p>
+                <div class="p-4 bg-black/20 rounded-lg border border-l-4 border-l-green-500 border-white/10">
+                    <strong class="text-accent text-sm block mb-1 ms-text">Realiti: Tahap 1 (Mula)</strong>
+                    <strong class="text-accent text-sm block mb-1 en-text">Reality: Level 1 (Get Started)</strong>
+                    <p class="text-xs opacity-90 leading-relaxed ms-text">Tiada siapa buat produk sempurna kali pertama! Cabaran utama adalah 'mengeluarkan' idea dari kepala. Gunakan kertas, pen, kadbod atau span. Prototaip ini mungkin buruk, tetapi ia bukti usaha bentuk kasar.</p>
+                    <p class="text-xs opacity-90 leading-relaxed en-text">No one builds a perfect product on the first try! The main challenge is getting the idea out of your head. Use paper, pen, cardboard, or foam. It might look ugly, but it's proof of effort.</p>
+                </div>
+            </div>
+            
+            <!-- Mitos 2 -->
+            <div class="blueprint-card p-8 rounded-xl reveal flex flex-col h-full border-t-4 border-t-red-500" style="transition-delay: 0.1s;">
+                <div class="text-red-500 font-bold uppercase tracking-wider text-xs mb-2 ms-text">Mitos #2 (Kes EcoBoil-C)</div>
+                <div class="text-red-500 font-bold uppercase tracking-wider text-xs mb-2 en-text">Myth #2 (EcoBoil-C Case)</div>
+                <h3 class="text-xl font-bold mb-3 display-font ms-text">Gam Paling Keras Adalah Terbaik</h3>
+                <h3 class="text-xl font-bold mb-3 display-font en-text">The Hardest Glue is Always Best</h3>
+                <p class="text-sm opacity-80 leading-relaxed font-light flex-grow mb-4 ms-text">Ramai pelatih fikir mencantumkan dua bahagian produk cukup dengan gam epoksi super kuat agar tidak tercabut.</p>
+                <p class="text-sm opacity-80 leading-relaxed font-light flex-grow mb-4 en-text">Many trainees think bonding two product parts just requires super-strong epoxy glue so it never detaches.</p>
+                <div class="p-4 bg-black/20 rounded-lg border border-l-4 border-l-green-500 border-white/10">
+                    <strong class="text-accent text-sm block mb-1 ms-text">Realiti: Pengembangan Terma</strong>
+                    <strong class="text-accent text-sm block mb-1 en-text">Reality: Thermal Expansion</strong>
+                    <p class="text-xs opacity-90 leading-relaxed ms-text">Berdasarkan kes <strong>EcoBoil-C</strong>, gam epoksi keras digunakan mencantum Seramik (Badan) dan Plastik (Tapak). Pada suhu 100°C, seramik dan plastik mengembang pada kadar berbeza. Gam keras pecah, air bocor ke litar elektrik, dan litar pintas berlaku!</p>
+                    <p class="text-xs opacity-90 leading-relaxed en-text">In the <strong>EcoBoil-C</strong> case, rigid epoxy was used to bond Ceramic (Body) and Plastic (Base). At 100°C, ceramic and plastic expand at different rates. The rigid glue cracks, water leaks into the electrical circuit, causing a short circuit!</p>
+                </div>
+            </div>
+
+            <!-- Mitos 3 -->
+            <div class="blueprint-card p-8 rounded-xl reveal flex flex-col h-full border-t-4 border-t-red-500" style="transition-delay: 0.2s;">
+                <div class="text-red-500 font-bold uppercase tracking-wider text-xs mb-2 ms-text">Mitos #3</div>
+                <div class="text-red-500 font-bold uppercase tracking-wider text-xs mb-2 en-text">Myth #3</div>
+                <h3 class="text-xl font-bold mb-3 display-font ms-text">Produk Laku Cuma Perlukan Idea Unik</h3>
+                <h3 class="text-xl font-bold mb-3 display-font en-text">A Unique Idea Guarantees Sales</h3>
+                <p class="text-sm opacity-80 leading-relaxed font-light flex-grow mb-4 ms-text">Mempunyai "idea jutawan" sudah memadai untuk menjana jualan tanpa mengira proses pembuatan.</p>
+                <p class="text-sm opacity-80 leading-relaxed font-light flex-grow mb-4 en-text">Having a "million-dollar idea" is enough to generate sales regardless of the manufacturing process.</p>
+                <div class="p-4 bg-black/20 rounded-lg border border-l-4 border-l-green-500 border-white/10">
+                    <strong class="text-accent text-sm block mb-1 ms-text">Realiti: Segi Tiga Kejayaan</strong>
+                    <strong class="text-accent text-sm block mb-1 en-text">Reality: The Success Triad</strong>
+                    <p class="text-xs opacity-90 leading-relaxed ms-text">Idea unik tidak bermakna. Produk yang berjaya mesti ada 3 perkara: (1) Menyelesaikan Masalah Sebenar, (2) Pelaksanaan / Eksekusi yang kukuh & selamat, (3) Penceritaan (Story) kenapa pelanggan perlukannya.</p>
+                    <p class="text-xs opacity-90 leading-relaxed en-text">A unique idea means nothing on its own. Successful products need 3 things: (1) Solves a Real Problem, (2) Strong & Safe Execution, (3) A compelling Story of why customers need it.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Interactive Quiz -->
+        <div class="mt-16 max-w-3xl mx-auto neumorphic p-8 md:p-12 reveal relative z-10">
+            <h3 class="text-lg md:text-xl font-bold text-accent mb-4 flex items-center gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg> 
+                <span class="ms-text">Semak Kefahaman Pelatih (Pop Kuiz)</span>
+                <span class="en-text">Trainee Knowledge Check (Pop Quiz)</span>
+            </h3>
+            <p class="text-base leading-relaxed mb-6 font-medium">
+                <span class="ms-text">"Apabila cerek EcoBoil-C dihidupkan, suis utama (main breaker) rumah pelanggan sering terpelanting (trip). Apakah punca teknikal utama litar pintas ini?"</span>
+                <span class="en-text">"When the EcoBoil-C kettle is turned on, the customer's home main breaker frequently trips. What is the primary technical root cause of this short circuit?"</span>
+            </p>
+            <div class="flex flex-col md:flex-row gap-4">
+                <button onclick="handleQuiz('quiz1', false, this)" class="neumorphic-btn flex-1 py-4 px-6 font-bold text-sm">
+                    <span class="ms-text">Plastik cair terkena haba</span>
+                    <span class="en-text">Plastic melted from the heat</span>
+                </button>
+                <button onclick="handleQuiz('quiz1', true, this)" class="neumorphic-btn flex-1 py-4 px-6 font-bold text-sm">
+                    <span class="ms-text">Pengembangan bahan & Gam keras pecah</span>
+                    <span class="en-text">Material expansion & Rigid glue cracked</span>
+                </button>
+            </div>
+            <div id="quiz1-feedback" class="hidden mt-6 p-6 rounded-xl text-sm neumorphic-inset"><div id="quiz1-title"></div><div id="quiz1-desc" class="opacity-90 leading-relaxed font-light"></div></div>
+        </div>
+    </section>
+
+    <!-- Garis Panduan Section -->
+    <section id="garis-panduan" class="py-20 px-6 border-t border-dashed border-gray-700 relative">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16 reveal">
+                <span class="text-accent text-sm font-bold tracking-widest uppercase">
+                    <span class="ms-text">Konsep Anatomi Pengeluaran</span>
+                    <span class="en-text">Manufacturing Anatomy Concepts</span>
+                </span>
+                <h2 class="text-3xl md:text-4xl font-bold display-font mt-2 mb-4">
+                    <span class="ms-text">Garis Panduan Asas Pembuatan</span>
+                    <span class="en-text">Basic Manufacturing Guidelines</span>
+                </h2>
+                <p class="opacity-80 font-light max-w-3xl mx-auto text-base">
+                    <span class="ms-text">Dua kerangka kerja yang setiap pereka produk TVET mesti fahami sebelum mula memotong bahan atau menyalakan mesin.</span>
+                    <span class="en-text">Two frameworks every TVET product designer must grasp before cutting materials or turning on machines.</span>
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-10 reveal">
+                <!-- Concept 1 -->
+                <div class="blueprint-card p-8 rounded-2xl shadow-xl flex flex-col h-full border-t-4 border-t-accent-orange">
+                    <h3 class="text-xl md:text-2xl font-bold mb-4 flex items-center gap-3">
+                        <span class="w-10 h-10 rounded-full bg-accent-orange/20 text-accent-orange flex items-center justify-center text-lg font-bold"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd" /></svg></span>
+                        <span class="ms-text">Kitaran Prototaip (The Loop)</span>
+                        <span class="en-text">The Prototyping Loop</span>
+                    </h3>
+                    <p class="text-sm font-light opacity-90 mb-6 leading-relaxed">
+                        <span class="ms-text">Tiada siapa membina produk yang sempurna pada percubaan pertama. Pembangunan produk adalah satu kitaran berterusan pengujian dan pembetulan.</span>
+                        <span class="en-text">No one builds a perfect product on the first try. Product development is a continuous cycle of testing and fixing.</span>
+                    </p>
+                    <div class="space-y-4">
+                        <div class="p-4 bg-black/20 rounded-lg border-l-4 border-accent-orange">
+                            <h4 class="font-bold text-sm text-accent mb-1"><span class="ms-text">1. Bina (Make It)</span><span class="en-text">1. Make It</span></h4>
+                            <p class="text-xs opacity-80 leading-relaxed ms-text">Mula dengan versi asas: model kadbod, span potong (foam), atau cetakan 3D awal.</p>
+                            <p class="text-xs opacity-80 leading-relaxed en-text">Start with a basic version: cardboard model, foam cuts, or an early 3D print.</p>
+                        </div>
+                        <div class="p-4 bg-black/20 rounded-lg border-l-4 border-accent-orange">
+                            <h4 class="font-bold text-sm text-accent mb-1"><span class="ms-text">2. Uji (Test It)</span><span class="en-text">2. Test It</span></h4>
+                            <p class="text-xs opacity-80 leading-relaxed ms-text">Gunakan sendiri secara kasar dan berikan kepada sasaran pelanggan untuk dicuba (Beta testing).</p>
+                            <p class="text-xs opacity-80 leading-relaxed en-text">Use it roughly yourself and give it to target customers to try (Beta testing).</p>
+                        </div>
+                        <div class="p-4 bg-black/20 rounded-lg border-l-4 border-red-500">
+                            <h4 class="font-bold text-sm text-red-400 mb-1"><span class="ms-text">3. Cari Ralat (Find What's Wrong)</span><span class="en-text">3. Find What is Wrong</span></h4>
+                            <p class="text-xs opacity-80 leading-relaxed ms-text">Kumpul maklum balas pada jangkaan palsu (Bad assumptions). Adakah ia terlalu berat? Mudah patah?</p>
+                            <p class="text-xs opacity-80 leading-relaxed en-text">Gather feedback on bad assumptions. Is it too heavy? Breaks easily?</p>
+                        </div>
+                        <div class="p-4 bg-black/20 rounded-lg border-l-4 border-green-500">
+                            <h4 class="font-bold text-sm text-green-400 mb-1"><span class="ms-text">4. Baiki (Fix It)</span><span class="en-text">4. Fix It</span></h4>
+                            <p class="text-xs opacity-80 leading-relaxed ms-text">Ubah suai lukisan reka bentuk (CAD) dan ulang kitaran sehingga ia sedia dihantar ke kilang.</p>
+                            <p class="text-xs opacity-80 leading-relaxed en-text">Modify the CAD drawings and repeat the loop until it's ready for the factory.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Concept 2 -->
+                <div class="blueprint-card p-8 rounded-2xl shadow-xl flex flex-col h-full border-t-4 border-t-accent-yellow">
+                    <h3 class="text-xl md:text-2xl font-bold mb-4 flex items-center gap-3">
+                        <span class="w-10 h-10 rounded-full bg-accent/20 text-accent flex items-center justify-center text-lg font-bold"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M11 17a1 1 0 001.447.894l4-2A1 1 0 0017 15V9.236a1 1 0 00-1.447-.894l-4 2a1 1 0 00-.553.894V17zM15.211 6.276a1 1 0 000-1.788l-4.764-2.382a1 1 0 00-.894 0L4.789 4.488a1 1 0 000 1.788l4.764 2.382a1 1 0 00.894 0l4.764-2.382zM4.447 8.342A1 1 0 003 9.236V15a1 1 0 00.553.894l4 2A1 1 0 009 17v-5.764a1 1 0 00-.553-.894l-4-2z" /></svg></span>
+                        <span class="ms-text">Menghitung Kos Sebenar (COGS)</span>
+                        <span class="en-text">Calculating Real Costs (COGS)</span>
+                    </h3>
+                    <p class="text-sm font-light opacity-90 mb-4 leading-relaxed">
+                        <span class="ms-text">Pelatih selalunya ingat kos produk = harga barang mentah. Ini salah! Mereka perlu diajar menghitung COGS (Cost of Goods Sold). COGS TIDAK masuk kos sewa, insurans atau marketing.</span>
+                        <span class="en-text">Trainees often think product cost = raw material price. This is wrong! They need to calculate COGS (Cost of Goods Sold). COGS does NOT include rent, insurance, or marketing expenses.</span>
+                    </p>
+                    
+                    <div class="space-y-4 font-mono text-sm bg-black/30 p-5 rounded-lg border border-white/10">
+                        <div class="flex justify-between items-center border-b border-dashed border-white/20 pb-2 mb-2">
+                            <span class="opacity-80 ms-text">Kos Bahan + Buruh</span>
+                            <span class="opacity-80 en-text">Material + Labor Costs</span>
+                            <span class="text-accent-yellow font-bold">+</span>
+                        </div>
+                        <div class="flex justify-between items-center border-b border-dashed border-white/20 pb-2 mb-2">
+                            <span class="opacity-80 ms-text">Logistik & Penyimpanan Gudang</span>
+                            <span class="opacity-80 en-text">Logistics & Warehousing</span>
+                            <span class="text-accent-yellow font-bold">+</span>
+                        </div>
+                        <div class="flex justify-between items-center border-b border-dashed border-white/20 pb-2 mb-2">
+                            <span class="opacity-80 ms-text">Pembungkusan (Packaging)</span>
+                            <span class="opacity-80 en-text">Packaging</span>
+                            <span class="text-accent-yellow font-bold">+</span>
+                        </div>
+                        <div class="flex justify-between items-center border-b border-dashed border-white/20 pb-2 mb-2">
+                            <span class="opacity-80 ms-text">Fi Pemprosesan & Cukai Import</span>
+                            <span class="opacity-80 en-text">Payment Processing & Import Fees</span>
+                            <span class="text-accent-yellow font-bold">=</span>
+                        </div>
+                        <div class="flex justify-between items-center pt-2">
+                            <strong class="text-accent text-lg ms-text">JUMLAH COGS SEBENAR</strong>
+                            <strong class="text-accent text-lg en-text">TOTAL REAL COGS</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6 Elemen Reka Bentuk (SCAMPER) -->
+    <section id="6-elemen" class="py-20 px-6 max-w-6xl mx-auto border-t border-dashed border-gray-600 mb-12 relative">
+        <div class="text-center mb-12 reveal">
+            <span class="text-accent text-sm font-bold tracking-widest uppercase ms-text">Teknik Inovasi</span>
+            <span class="text-accent text-sm font-bold tracking-widest uppercase en-text">Innovation Technique</span>
+            <h2 class="text-3xl md:text-5xl font-bold display-font mt-2">Grid S.C.A.M.P.E.R</h2>
+        </div>
+
+        <div class="bg-black/30 border-l-4 border-accent-yellow p-8 rounded-xl max-w-5xl mx-auto mb-12 reveal text-left shadow-lg">
+            <p class="text-sm md:text-base font-light opacity-90 leading-relaxed text-[var(--text-main)] ms-text">
+                Anda tidak perlu cipta roket untuk berjaya. Ambil produk sedia ada, dan letakkan secubit "inovasi" menggunakan teknik 6 langkah (ditambah 1) dipanggil <strong>SCAMPER</strong>. Grid ini amat sesuai untuk projek akhir pelajar.
+            </p>
+            <p class="text-sm md:text-base font-light opacity-90 leading-relaxed text-[var(--text-main)] en-text">
+                You don't need to invent a rocket to succeed. Take an existing product, and add a sprinkle of "innovation" using the 6-step framework (plus 1) called <strong>SCAMPER</strong>. This grid is perfect for final year projects.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 reveal relative z-10">
+            <!-- Substitute -->
+            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <div class="w-14 h-14 rounded-full border-2 border-accent-yellow flex items-center justify-center text-xl font-bold mb-4">S</div>
+                        <h4 class="font-bold text-base mb-2 text-accent ms-text">Substitute (Ganti)</h4>
+                        <h4 class="font-bold text-base mb-2 text-accent en-text">Substitute</h4>
+                        <span class="text-[10px] uppercase tracking-widest opacity-70 block ms-text">Klik untuk info</span>
+                        <span class="text-[10px] uppercase tracking-widest opacity-70 block en-text">Click for info</span>
+                    </div>
+                    <div class="flip-card-back">
+                        <h4 class="font-bold text-sm mb-3 text-accent uppercase">S - Substitute</h4>
+                        <p class="text-xs opacity-90 leading-relaxed text-left ms-text">Gantikan bahan asal dengan benda lain. Contoh: Gantikan gam epoksi keras dengan silikon suhu tinggi (RTV) yang boleh mengembang tanpa bocor.</p>
+                        <p class="text-xs opacity-90 leading-relaxed text-left en-text">Replace original materials with something else. Example: Replace rigid epoxy with high-temp RTV silicone that expands without leaking.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Combine -->
+            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <div class="w-14 h-14 rounded-full border-2 border-accent-yellow flex items-center justify-center text-xl font-bold mb-4">C</div>
+                        <h4 class="font-bold text-base mb-2 text-accent ms-text">Combine (Gabung)</h4>
+                        <h4 class="font-bold text-base mb-2 text-accent en-text">Combine</h4>
+                        <span class="text-[10px] uppercase tracking-widest opacity-70 block ms-text">Klik untuk info</span>
+                        <span class="text-[10px] uppercase tracking-widest opacity-70 block en-text">Click for info</span>
+                    </div>
+                    <div class="flip-card-back">
+                        <h4 class="font-bold text-sm mb-3 text-accent uppercase">C - Combine</h4>
+                        <p class="text-xs opacity-90 leading-relaxed text-left ms-text">Gabungkan dua produk berbeza menjadi satu entiti baru. Contoh: Gabungkan beg galas kamera dengan tali pengikat khas untuk memegang Tripod berat.</p>
+                        <p class="text-xs opacity-90 leading-relaxed text-left en-text">Merge two different products into a new entity. Example: Combine a camera backpack with custom straps to hold a heavy tripod.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Adapt -->
+            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <div class="w-14 h-14 rounded-full border-2 border-accent-yellow flex items-center justify-center text-xl font-bold mb-4">A</div>
+                        <h4 class="font-bold text-base mb-2 text-accent ms-text">Adapt (Adaptasi)</h4>
+                        <h4 class="font-bold text-base mb-2 text-accent en-text">Adapt</h4>
+                        <span class="text-[10px] uppercase tracking-widest opacity-70 block ms-text">Klik untuk info</span>
+                        <span class="text-[10px] uppercase tracking-widest opacity-70 block en-text">Click for info</span>
+                    </div>
+                    <div class="flip-card-back">
+                        <h4 class="font-bold text-sm mb-3 text-accent uppercase">A - Adapt</h4>
+                        <p class="text-xs opacity-90 leading-relaxed text-left ms-text">Sesuaikan rekaan untuk persekitaran baharu. Contoh: Fon kepala biasa diadaptasi dengan penutup telinga berputar untuk disimpan leper dalam beg.</p>
+                        <p class="text-xs opacity-90 leading-relaxed text-left en-text">Adapt the design for a new environment. Example: Standard headphones adapted with rotating earcups to store flat in a bag.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modify -->
+            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <div class="w-14 h-14 rounded-full border-2 border-accent-yellow flex items-center justify-center text-xl font-bold mb-4">M</div>
+                        <h4 class="font-bold text-base mb-2 text-accent ms-text">Modify (Ubah Suai)</h4>
+                        <h4 class="font-bold text-base mb-2 text-accent en-text">Modify</h4>
+                        <span class="text-[10px] uppercase tracking-widest opacity-70 block ms-text">Klik untuk info</span>
+                        <span class="text-[10px] uppercase tracking-widest opacity-70 block en-text">Click for info</span>
+                    </div>
+                    <div class="flip-card-back">
+                        <h4 class="font-bold text-sm mb-3 text-accent uppercase">M - Modify</h4>
+                        <p class="text-xs opacity-90 leading-relaxed text-left ms-text">Ubah suai saiz atau ergonomik. Contoh: Membesarkan butang tekan untuk mesin yang dikendalikan oleh pekerja bersarung tangan tebal.</p>
+                        <p class="text-xs opacity-90 leading-relaxed text-left en-text">Modify size or ergonomics. Example: Enlarging push buttons on machinery operated by workers wearing thick gloves.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Purpose -->
+            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <div class="w-14 h-14 rounded-full border-2 border-accent-yellow flex items-center justify-center text-xl font-bold mb-4">P</div>
+                        <h4 class="font-bold text-base mb-2 text-accent ms-text">Put to another use</h4>
+                        <h4 class="font-bold text-base mb-2 text-accent en-text">Put to another use</h4>
+                        <span class="text-[10px] uppercase tracking-widest opacity-70 block ms-text">Klik untuk info</span>
+                        <span class="text-[10px] uppercase tracking-widest opacity-70 block en-text">Click for info</span>
+                    </div>
+                    <div class="flip-card-back">
+                        <h4 class="font-bold text-sm mb-3 text-accent uppercase">P - Purpose</h4>
+                        <p class="text-xs opacity-90 leading-relaxed text-left ms-text">Kitar semula fungsi reka bentuk sedia ada. Contoh: Kotak penyimpan ais (Cooler) diubah menjadi pembesar suara Bluetooth mudah alih.</p>
+                        <p class="text-xs opacity-90 leading-relaxed text-left en-text">Repurpose an existing design function. Example: A cooler box modified into a portable Bluetooth speaker.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Eliminate -->
+            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <div class="w-14 h-14 rounded-full bg-accent text-black flex items-center justify-center text-xl font-bold mb-4">E / R</div>
+                        <h4 class="font-bold text-base mb-2 text-accent">Eliminate / Reverse</h4>
+                        <span class="text-[10px] uppercase tracking-widest opacity-90 text-white block ms-text">Buang / Songsang</span>
+                        <span class="text-[10px] uppercase tracking-widest opacity-90 text-white block en-text">Remove / Flip</span>
+                    </div>
+                    <div class="flip-card-back" style="background: var(--accent-orange); border-color: #fff;">
+                        <h4 class="font-bold text-sm mb-3 text-black uppercase">E - Eliminate</h4>
+                        <p class="text-xs text-black font-semibold leading-relaxed text-left ms-text">Singkirkan komponen tidak penting untuk meringkaskan pembuatan dan mengurangkan kos COGS. Memudahkan pemasangan juga mengurangkan risiko ralat.</p>
+                        <p class="text-xs text-black font-semibold leading-relaxed text-left en-text">Eliminate non-essential components to simplify manufacturing and reduce COGS. Easier assembly also lowers the risk of defects.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Galeri Simulasi Bidang -->
+    <section id="simulasi" class="py-20 px-6 max-w-6xl mx-auto relative border-t border-dashed border-gray-600">
+        <div class="text-center mb-16 reveal">
+            <h2 class="text-3xl md:text-4xl font-bold display-font mb-4">
+                <span class="ms-text">Simulasi TVET: Cara Biasa vs Cara Pakar</span>
+                <span class="en-text">TVET Simulation: Novice vs Pro Methods</span>
+            </h2>
+            <p class="opacity-70 text-sm md:text-base max-w-2xl mx-auto ms-text">Gunakan simulasi ini untuk menunjukkan perbezaan pemikiran amatur berbanding reka bentuk industri gred komersial.</p>
+            <p class="opacity-70 text-sm md:text-base max-w-2xl mx-auto en-text">Use these simulations to highlight the difference between amateur thinking and commercial-grade industrial design.</p>
+        </div>
+
+        <div class="space-y-6 max-w-5xl mx-auto">
+            <!-- Simulasi 1 -->
+            <div class="blueprint-card rounded-xl reveal overflow-hidden">
+                <button class="w-full text-left p-6 flex justify-between items-center focus:outline-none hover:bg-black/10 transition-colors group" onclick="toggleSimulasi(this)">
+                    <div>
+                        <h3 class="text-lg md:text-xl font-bold display-font border-l-4 border-accent-yellow pl-4 group-hover:text-accent transition-colors ms-text">Situasi 1: Menyambung Dua Material Berbeza (Cerek Air)</h3>
+                        <h3 class="text-lg md:text-xl font-bold display-font border-l-4 border-accent-yellow pl-4 group-hover:text-accent transition-colors en-text">Scenario 1: Joining Two Different Materials (Kettle)</h3>
+                        <span class="text-xs font-light opacity-85 block mt-2 pl-5 ms-text">Menyelesaikan masalah kebocoran Cerek Seramik + Plastik.</span>
+                        <span class="text-xs font-light opacity-85 block mt-2 pl-5 en-text">Solving the Ceramic + Plastic kettle leakage problem.</span>
+                    </div>
+                    <div class="text-accent transform transition-transform duration-300 icon-arrow ml-4 shrink-0"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg></div>
+                </button>
+                <div class="toggle-content"><div class="toggle-inner"><div class="p-6 pt-0 border-t border-white/10 mt-2 text-sm">
+                    <div class="grid md:grid-cols-2 gap-6 mt-4">
+                        <div class="bg-red-500/10 p-5 rounded-lg border border-red-500/30">
+                            <h4 class="font-bold text-red-400 mb-2 ms-text">❌ Cara Biasa (Amatur)</h4>
+                            <h4 class="font-bold text-red-400 mb-2 en-text">❌ Novice Approach</h4>
+                            <p class="text-xs leading-relaxed opacity-90 mb-3 ms-text">Menggunakan Gam Epoksi Keras (Rigid Adhesive) kerana kekuatannya.</p>
+                            <p class="text-xs leading-relaxed opacity-90 mb-3 en-text">Using Rigid Epoxy Adhesive purely for its strength.</p>
+                            <span class="text-[10px] bg-red-900/50 text-red-200 px-2 py-1 rounded font-bold uppercase tracking-wider block text-center ms-text">Hasil: Litar Pintas akibat Pengembangan Terma.</span>
+                            <span class="text-[10px] bg-red-900/50 text-red-200 px-2 py-1 rounded font-bold uppercase tracking-wider block text-center en-text">Result: Short circuit due to Thermal Expansion.</span>
+                        </div>
+                        <div class="bg-green-500/10 p-5 rounded-lg border border-green-500/30">
+                            <h4 class="font-bold text-green-400 mb-2 ms-text">✅ Cara Pakar (Pro)</h4>
+                            <h4 class="font-bold text-green-400 mb-2 en-text">✅ Pro Approach</h4>
+                            <p class="text-xs leading-relaxed opacity-90 mb-3 ms-text">Mengira pekali Pengembangan Terma. Gunakan sealant silikon gred makanan lentur.</p>
+                            <p class="text-xs leading-relaxed opacity-90 mb-3 en-text">Calculating Thermal Expansion rates. Using flexible food-grade silicone sealant.</p>
+                            <span class="text-[10px] bg-green-900/50 text-green-200 px-2 py-1 rounded font-bold uppercase tracking-wider block text-center ms-text">Hasil: Selamat dan kalis bocor walau mengembang.</span>
+                            <span class="text-[10px] bg-green-900/50 text-green-200 px-2 py-1 rounded font-bold uppercase tracking-wider block text-center en-text">Result: Safe and leak-proof even during expansion.</span>
+                        </div>
+                    </div>
+                </div></div></div>
+            </div>
+
+            <!-- Simulasi 2 -->
+            <div class="blueprint-card rounded-xl reveal overflow-hidden">
+                <button class="w-full text-left p-6 flex justify-between items-center focus:outline-none hover:bg-black/10 transition-colors group" onclick="toggleSimulasi(this)">
+                    <div>
+                        <h3 class="text-lg md:text-xl font-bold display-font border-l-4 border-accent-yellow pl-4 group-hover:text-accent transition-colors ms-text">Situasi 2: Memulakan Reka Bentuk Fizikal</h3>
+                        <h3 class="text-lg md:text-xl font-bold display-font border-l-4 border-accent-yellow pl-4 group-hover:text-accent transition-colors en-text">Scenario 2: Starting Physical Design</h3>
+                        <span class="text-xs font-light opacity-85 block mt-2 pl-5 ms-text">Langkah pertama merealisasikan idea.</span>
+                        <span class="text-xs font-light opacity-85 block mt-2 pl-5 en-text">The first step to realizing an idea.</span>
+                    </div>
+                    <div class="text-accent transform transition-transform duration-300 icon-arrow ml-4 shrink-0"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg></div>
+                </button>
+                <div class="toggle-content"><div class="toggle-inner"><div class="p-6 pt-0 border-t border-white/10 mt-2 text-sm">
+                    <div class="grid md:grid-cols-2 gap-6 mt-4">
+                        <div class="bg-red-500/10 p-5 rounded-lg border border-red-500/30">
+                            <h4 class="font-bold text-red-400 mb-2 ms-text">❌ Cara Biasa</h4>
+                            <h4 class="font-bold text-red-400 mb-2 en-text">❌ Novice Approach</h4>
+                            <p class="text-xs leading-relaxed opacity-90 mb-3 ms-text">Habiskan 3 minggu belajar CAD (SolidWorks) sebelum ada bentuk fizikal.</p>
+                            <p class="text-xs leading-relaxed opacity-90 mb-3 en-text">Spending 3 weeks learning CAD (SolidWorks) before having any physical form.</p>
+                            <span class="text-[10px] bg-red-900/50 text-red-200 px-2 py-1 rounded font-bold uppercase tracking-wider block text-center ms-text">Hasil: Tersangkut / Lewat melancarkan ujian ergonomik.</span>
+                            <span class="text-[10px] bg-red-900/50 text-red-200 px-2 py-1 rounded font-bold uppercase tracking-wider block text-center en-text">Result: Stuck / Delayed ergonomic testing.</span>
+                        </div>
+                        <div class="bg-green-500/10 p-5 rounded-lg border border-green-500/30">
+                            <h4 class="font-bold text-green-400 mb-2 ms-text">✅ Cara Pakar</h4>
+                            <h4 class="font-bold text-green-400 mb-2 en-text">✅ Pro Approach</h4>
+                            <p class="text-xs leading-relaxed opacity-90 mb-3 ms-text">Gunakan kadbod kotak & hot glue gun untuk ujian genggaman minggu pertama.</p>
+                            <p class="text-xs leading-relaxed opacity-90 mb-3 en-text">Use cardboard & hot glue guns for a hand-grip test in the first week.</p>
+                            <span class="text-[10px] bg-green-900/50 text-green-200 px-2 py-1 rounded font-bold uppercase tracking-wider block text-center ms-text">Hasil: Maklum balas fizikal cepat & percuma.</span>
+                            <span class="text-[10px] bg-green-900/50 text-green-200 px-2 py-1 rounded font-bold uppercase tracking-wider block text-center en-text">Result: Fast & free physical feedback.</span>
+                        </div>
+                    </div>
+                </div></div></div>
+            </div>
+
+            <!-- Simulasi 3 -->
+            <div class="blueprint-card rounded-xl reveal overflow-hidden">
+                <button class="w-full text-left p-6 flex justify-between items-center focus:outline-none hover:bg-black/10 transition-colors group" onclick="toggleSimulasi(this)">
+                    <div>
+                        <h3 class="text-lg md:text-xl font-bold display-font border-l-4 border-accent-yellow pl-4 group-hover:text-accent transition-colors ms-text">Situasi 3: Memilih Pembekal (Sourcing)</h3>
+                        <h3 class="text-lg md:text-xl font-bold display-font border-l-4 border-accent-yellow pl-4 group-hover:text-accent transition-colors en-text">Scenario 3: Choosing Suppliers (Sourcing)</h3>
+                        <span class="text-xs font-light opacity-85 block mt-2 pl-5 ms-text">Berurusan di platform seperti Alibaba atau Makers Row.</span>
+                        <span class="text-xs font-light opacity-85 block mt-2 pl-5 en-text">Dealing on platforms like Alibaba or Makers Row.</span>
+                    </div>
+                    <div class="text-accent transform transition-transform duration-300 icon-arrow ml-4 shrink-0"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg></div>
+                </button>
+                <div class="toggle-content"><div class="toggle-inner"><div class="p-6 pt-0 border-t border-white/10 mt-2 text-sm">
+                    <div class="grid md:grid-cols-2 gap-6 mt-4">
+                        <div class="bg-red-500/10 p-5 rounded-lg border border-red-500/30">
+                            <h4 class="font-bold text-red-400 mb-2 ms-text">❌ Cara Biasa</h4>
+                            <h4 class="font-bold text-red-400 mb-2 en-text">❌ Novice Approach</h4>
+                            <p class="text-xs leading-relaxed opacity-90 mb-3 ms-text">Tempahan terus 1000 unit dengan kilang paling murah tanpa pesanan sampel.</p>
+                            <p class="text-xs leading-relaxed opacity-90 mb-3 en-text">Directly ordering 1000 units from the cheapest factory without a sample.</p>
+                            <span class="text-[10px] bg-red-900/50 text-red-200 px-2 py-1 rounded font-bold uppercase tracking-wider block text-center ms-text">Risiko: Ditipu atau kualiti salah spesifikasi.</span>
+                            <span class="text-[10px] bg-red-900/50 text-red-200 px-2 py-1 rounded font-bold uppercase tracking-wider block text-center en-text">Risk: Scammed or receiving wrong-spec quality.</span>
+                        </div>
+                        <div class="bg-green-500/10 p-5 rounded-lg border border-green-500/30">
+                            <h4 class="font-bold text-green-400 mb-2 ms-text">✅ Cara Pakar</h4>
+                            <h4 class="font-bold text-green-400 mb-2 en-text">✅ Pro Approach</h4>
+                            <p class="text-xs leading-relaxed opacity-90 mb-3 ms-text">Peraturan Emas: Sentiasa ada MINIMA 2 PEMBEKAL dan minta sampel (vetting) dahulu.</p>
+                            <p class="text-xs leading-relaxed opacity-90 mb-3 en-text">Golden Rule: Always have a MINIMUM of 2 SUPPLIERS and request samples first.</p>
+                            <span class="text-[10px] bg-green-900/50 text-green-200 px-2 py-1 rounded font-bold uppercase tracking-wider block text-center ms-text">Hasil: Rantaian bekalan kebal.</span>
+                            <span class="text-[10px] bg-green-900/50 text-green-200 px-2 py-1 rounded font-bold uppercase tracking-wider block text-center en-text">Result: Bulletproof supply chain.</span>
+                        </div>
+                    </div>
+                </div></div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tips Praktikal Section -->
+    <section id="tips" class="py-20 px-6 max-w-6xl mx-auto border-t border-dashed border-gray-600">
+        <div class="text-center mb-16 reveal">
+            <span class="text-accent text-sm font-bold tracking-widest uppercase ms-text">Nota Bengkel Pengajar</span>
+            <span class="text-accent text-sm font-bold tracking-widest uppercase en-text">Instructor Workshop Notes</span>
+            <h2 class="text-3xl md:text-4xl font-bold display-font mt-2 mb-4 ms-text">4 Tips Praktikal Pembangunan Produk</h2>
+            <h2 class="text-3xl md:text-4xl font-bold display-font mt-2 mb-4 en-text">4 Practical Product Development Tips</h2>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 reveal">
+            <div class="blueprint-card p-6 rounded-xl border-t-4 border-t-accent-yellow">
+                <div class="text-3xl mb-4">📦</div>
+                <h3 class="text-base font-bold mb-2 display-font ms-text">Tip #1: Cabaran Hujung Minggu</h3>
+                <h3 class="text-base font-bold mb-2 display-font en-text">Tip #1: Weekend Challenge</h3>
+                <p class="text-xs opacity-80 leading-relaxed ms-text">Beri tugasan hasilkan bentuk kasar idea mereka dalam 48 jam hanya guna kotak kadbod.</p>
+                <p class="text-xs opacity-80 leading-relaxed en-text">Assign trainees to create a rough physical form in 48 hours using only cardboard.</p>
+            </div>
+            <div class="blueprint-card p-6 rounded-xl border-t-4 border-t-accent-orange">
+                <div class="text-3xl mb-4">✈️</div>
+                <h3 class="text-base font-bold mb-2 display-font ms-text">Tip #2: Pelancongan Produk</h3>
+                <h3 class="text-base font-bold mb-2 display-font en-text">Tip #2: Product Tourism</h3>
+                <p class="text-xs opacity-80 leading-relaxed ms-text">Arahkan pelatih membedah (teardown) produk daripada industri berbeza (cth: Perabot, Gajet).</p>
+                <p class="text-xs opacity-80 leading-relaxed en-text">Instruct trainees to teardown products from different industries (e.g., Furniture, Gadgets).</p>
+            </div>
+            <div class="blueprint-card p-6 rounded-xl border-t-4 border-t-red-500">
+                <div class="text-3xl mb-4">🔥</div>
+                <h3 class="text-base font-bold mb-2 display-font ms-text">Tip #3: Kes Terburuk</h3>
+                <h3 class="text-base font-bold mb-2 display-font en-text">Tip #3: Worst-Case Scenarios</h3>
+                <p class="text-xs opacity-80 leading-relaxed ms-text">Setiap prototaip mesti dipukul atau dipanaskan di bengkel bagi melihat punca ralat awal.</p>
+                <p class="text-xs opacity-80 leading-relaxed en-text">Every prototype must be hit or heated in the workshop to observe early failure points.</p>
+            </div>
+            <div class="blueprint-card p-6 rounded-xl border-t-4 border-t-blue-500">
+                <div class="text-3xl mb-4">💬</div>
+                <h3 class="text-base font-bold mb-2 display-font ms-text">Tip #4: Soalan Kilang</h3>
+                <h3 class="text-base font-bold mb-2 display-font en-text">Tip #4: Factory Questions</h3>
+                <p class="text-xs opacity-80 leading-relaxed ms-text">Ajar pelajar tanya 2 soalan wajib kepada vendor: "Berapa Kos Sebenar?" & "Berapa Lama (Lead Time)?"</p>
+                <p class="text-xs opacity-80 leading-relaxed en-text">Teach students 2 mandatory questions for vendors: "What is the Real Cost?" & "What is the Lead Time?"</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sandbox Makmal AI (Product Sandbox) -->
+    <section id="ai-lab" class="py-20 px-6 bg-[rgba(15,23,42,0.95)] border-y-4 border-accent-yellow relative overflow-hidden">
+        <div class="absolute inset-0 opacity-5 pointer-events-none" style="background-image: linear-gradient(var(--accent-yellow) 1px, transparent 1px), linear-gradient(90deg, var(--accent-yellow) 1px, transparent 1px); background-size: 50px 50px;"></div>
+        <div class="max-w-5xl mx-auto relative z-10 reveal">
+            <div class="text-center mb-12">
+                <span class="inline-flex items-center gap-2 bg-accent/20 text-accent px-5 py-2 rounded-full text-xs font-bold uppercase tracking-widest mb-6"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg> 
+                    <span class="ms-text">Analisis Reka Bentuk Prototaip</span>
+                    <span class="en-text">Prototype Design Analysis</span>
+                </span>
+                <h2 class="text-3xl md:text-5xl font-bold display-font mb-4">
+                    <span class="ms-text">Sandbox Cadangan SCAMPER</span>
+                    <span class="en-text">SCAMPER Recommendation Sandbox</span>
+                </h2>
+                <p class="opacity-80 font-light max-w-2xl mx-auto text-sm md:text-base ms-text">Masukkan jenis idea produk pelatih anda dan masalah yang ingin diselesaikan. Sistem akan menjana analisis elemen SCAMPER secara spontan untuk sesi perbincangan.</p>
+                <p class="opacity-80 font-light max-w-2xl mx-auto text-sm md:text-base en-text">Enter your trainee's product idea and the problem they want to solve. The system will spontaneously generate a SCAMPER element analysis for discussion sessions.</p>
+            </div>
+
+            <div class="blueprint-card p-6 md:p-10 rounded-2xl shadow-2xl border-2 border-accent-yellow bg-black/40 backdrop-blur-xl">
+                <div class="grid md:grid-cols-2 gap-6 mb-8">
+                    <div>
+                        <label for="productInput" class="block text-xs uppercase tracking-widest font-bold opacity-70 mb-3 text-white">
+                            <span class="ms-text">Jenis Produk (Cth: Cerek Pintar / Beg)</span>
+                            <span class="en-text">Product Type (e.g., Smart Kettle / Bag)</span>
+                        </label>
+                        <input type="text" id="productInput" placeholder="Nama / Jenis Produk..." class="w-full bg-[var(--bg-blueprint)] border border-[var(--border-color)] text-[var(--text-main)] px-4 py-3.5 rounded-lg outline-none focus:border-[var(--accent-yellow)] transition-colors font-mono text-sm">
+                    </div>
+                    <div>
+                        <label for="problemInput" class="block text-xs uppercase tracking-widest font-bold opacity-70 mb-3 text-white">
+                            <span class="ms-text">Kelemahan / Isu Reka Bentuk</span>
+                            <span class="en-text">Design Flaw / Issue</span>
+                        </label>
+                        <input type="text" id="problemInput" placeholder="Isu reka bentuk..." class="w-full bg-[var(--bg-blueprint)] border border-[var(--border-color)] text-[var(--text-main)] px-4 py-3.5 rounded-lg outline-none focus:border-[var(--accent-yellow)] transition-colors font-mono text-sm">
+                    </div>
+                </div>
+                
+                <div class="text-center">
+                    <!-- Error Message UI instead of Alert -->
+                    <div id="aiInputError" class="hidden text-red-500 font-bold mb-4 text-sm"></div>
+
+                    <button id="btnGenerate" onclick="generateProductAnalysis()" class="bg-accent text-black hover:bg-white px-10 py-4 rounded-full font-bold uppercase tracking-widest transition-all transform hover:scale-105 flex items-center justify-center mx-auto gap-2 w-full md:w-auto text-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" /></svg> 
+                        <span class="ms-text">Jana Analisis Prototaip AI</span>
+                        <span class="en-text">Generate AI Prototype Analysis</span>
+                    </button>
+                </div>
+
+                <div id="aiLoading" class="hidden mt-8 flex flex-col items-center justify-center py-6">
+                    <div class="loader mb-4"></div>
+                    <p class="text-accent text-xs font-mono animate-pulse ms-text">Sedang menjalankan ujian simulasi maya parameter material...</p>
+                    <p class="text-accent text-xs font-mono animate-pulse en-text">Running virtual simulation on material parameters...</p>
+                </div>
+
+                <div id="aiOutput" class="hidden mt-10 border-t border-dashed border-white/20 pt-8">
+                    <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
+                        <h3 class="text-xl font-bold display-font text-white">
+                            <span class="ms-text">Laporan Makmal SCAMPER</span>
+                            <span class="en-text">SCAMPER Lab Report</span>
+                        </h3>
+                        <button id="copyBtn" onclick="copyAIOutput()" class="text-xs bg-black/40 hover:bg-white/20 px-4 py-2.5 rounded-lg border border-white/10 flex items-center gap-2 font-bold text-white shadow-sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" /></svg> 
+                            <span class="ms-text">Salin Laporan</span>
+                            <span class="en-text">Copy Report</span>
+                        </button>
+                    </div>
+                    <div id="aiOutputContent" class="font-mono p-6 rounded-xl text-left overflow-x-auto bg-[var(--card-bg)] text-[var(--text-main)] border border-[var(--border-color)] text-sm leading-relaxed"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-16 px-6 text-center border-t border-white/10 mt-8 bg-black/50 reveal">
+        <h2 class="text-2xl md:text-3xl font-bold display-font mb-6 leading-tight max-w-3xl mx-auto ms-text">
+            "Prototaip yang gagal di atas meja kerja TVET adalah 1,000 kali lebih baik<br><span class="text-accent italic">daripada produk gagal meletup di rumah pelanggan.</span>"
+        </h2>
+        <h2 class="text-2xl md:text-3xl font-bold display-font mb-6 leading-tight max-w-3xl mx-auto en-text">
+            "A prototype failing on a TVET workbench is 1,000 times better<br><span class="text-accent italic">than a failed product exploding in a customer's home.</span>"
+        </h2>
+        <div class="mt-12 text-[10px] uppercase tracking-[0.4em] opacity-50 font-bold">
+            <span class="ms-text">Pembangunan Produk: Modul Interaktif © 2026</span>
+            <span class="en-text">Product Development: Interactive Module © 2026</span>
+        </div>
+    </footer>
+
+    <script>
+        // Global State
+        let isEnglish = false;
+
+        function toggleLang() {
+            isEnglish = !isEnglish;
+            const body = document.body;
+            
+            if(isEnglish) {
+                body.classList.add('en-mode');
+                document.getElementById('productInput').placeholder = "Product Name / Type...";
+                document.getElementById('problemInput').placeholder = "Design issue or flaw...";
+                document.getElementById('chatInput').placeholder = "Ask a technical question...";
+            } else {
+                body.classList.remove('en-mode');
+                document.getElementById('productInput').placeholder = "Nama / Jenis Produk...";
+                document.getElementById('problemInput').placeholder = "Isu reka bentuk...";
+                document.getElementById('chatInput').placeholder = "Tanya soalan teknikal...";
+            }
+
+            // Reset error messages if any
+            document.getElementById('aiInputError').classList.add('hidden');
+        }
+
+        window.onscroll = function() {
+            var winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            var height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            document.getElementById("myBar").style.width = ((winScroll / height) * 100) + "%";
+        };
+
+        function toggleTheme() { document.body.classList.toggle('light-mode'); }
+
+        function handleQuiz(quizId, isCorrect, btnElement) {
+            const feedbackDiv = document.getElementById(quizId + '-feedback');
+            const titleSpan = document.getElementById(quizId + '-title');
+            const descSpan = document.getElementById(quizId + '-desc');
+
+            btnElement.parentElement.querySelectorAll('button').forEach(btn => btn.classList.remove('selected', 'text-accent-yellow', 'border-accent-yellow'));
+            btnElement.classList.add('selected', 'text-accent-yellow', 'border-accent-yellow');
+
+            feedbackDiv.classList.remove('hidden');
+
+            const explanationMS = isCorrect 
+                ? "Tepat! Seramik dan plastik mempunyai <b>Kadar Pengembangan Haba (Thermal Expansion)</b> yang berbeza. Apabila cecair mencapai 100°C, material tersebut mengembang, menyebabkan gam epoksi keras retak dan air menyerap masuk ke wayar pemanas."
+                : "Bukan. Air bocor adalah kesan, tetapi bukan puncanya. Kegagalan sebenar bermula pada sambungan material akibat tegangan.";
+                
+            const explanationEN = isCorrect
+                ? "Correct! Ceramic and plastic have different <b>Thermal Expansion rates</b>. When liquid hits 100°C, materials expand, causing rigid epoxy glue to crack and water seeps into heating wires."
+                : "Incorrect. Leaking water is the effect, not the root cause. Real failure starts at the material joint due to stress.";
+
+            descSpan.innerHTML = isEnglish ? explanationEN : explanationMS;
+
+            if (isCorrect) {
+                feedbackDiv.className = 'quiz-answer mt-6 p-6 rounded-xl text-sm neumorphic-inset border-l-4 border-green-500';
+                titleSpan.innerHTML = isEnglish 
+                    ? '<span class="text-green-500 font-bold text-base block mb-2">Spot On! Material Analysis Successful 🎉</span>' 
+                    : '<span class="text-green-500 font-bold text-base block mb-2">Tepat Sekali! Analisis Bahan Berjaya 🎉</span>';
+            } else {
+                feedbackDiv.className = 'quiz-answer mt-6 p-6 rounded-xl text-sm neumorphic-inset border-l-4 border-red-500';
+                titleSpan.innerHTML = isEnglish 
+                    ? '<span class="text-red-500 font-bold text-base block mb-2">Not Quite, Check the EcoBoil-C Case 💡</span>' 
+                    : '<span class="text-red-500 font-bold text-base block mb-2">Kurang Tepat, Rujuk Kes EcoBoil-C 💡</span>';
+            }
+        }
+
+        function toggleSimulasi(btn) {
+            const content = btn.nextElementSibling;
+            const icon = btn.querySelector('.icon-arrow');
+            content.classList.toggle('is-open');
+            content.classList.contains('is-open') ? icon.classList.add('rotate-180') : icon.classList.remove('rotate-180');
+        }
+
+        const chatWidget = document.getElementById('chatWidget');
+        const chatBody = document.getElementById('chatBody');
+        let chatHistory = [];
+        
+        const faqData = {
+            'q1': { 
+                ms: { q: "Kenapa cerek EcoBoil-C rosak?", a: "Ini dipanggil kegagalan reka bentuk tahap terma. Seramik dan Plastik diikat dengan epoksi keras. Apabila suhu capai 100°C, kedua bahan ini mengembang pada kadar berbeza (Thermal Expansion). Epoksi retak, menyebabkan litar pintas. Pereka patut guna gam sealant fleksibel." },
+                en: { q: "Why did the EcoBoil-C fail?", a: "This is a thermal design failure. Ceramic and Plastic were bonded with hard epoxy. At 100°C, these materials expand at different rates (Thermal Expansion). The epoxy cracked, causing a short circuit. Designers should use flexible sealants." }
+            },
+            'q2': { 
+                ms: { q: "Apa itu COGS?", a: "COGS bermaksud **Cost of Goods Sold**. Ramai pelatih ingat kos produk hanya kos bahan. Salah! COGS Sebenar mesti merangkumi Kos Bahan + Upah Buruh + Logistik & Gudang + Pembungkusan + Cukai. Ia TIDAK termasuk kos sewa tapak atau iklan (marketing)." },
+                en: { q: "What is COGS?", a: "COGS stands for **Cost of Goods Sold**. Trainees often think product cost is just material cost. Wrong! Real COGS includes Materials + Labor + Logistics/Warehouse + Packaging + Taxes. It does NOT include rent or marketing." }
+            },
+            'q3': { 
+                ms: { q: "Pelatih tak pandai lukis 3D (CAD)?", a: "Tidak perlu mahir perisian SolidWorks/CAD pada Hari Pertama! Arahkan mereka lalui 'Level 1' dahulu: Guna kertas, kotak kadbod (cardboard prototype) dan pisau pemotong. Tujuan utama adalah mengeluarkan bentuk dari minda ke realiti." },
+                en: { q: "Trainees can't draw 3D (CAD)?", a: "No need to master SolidWorks/CAD on Day One! Direct them to 'Level 1' first: Use paper, cardboard prototypes, and penknives. The main goal is extracting the shape from mind to reality." }
+            },
+            'q4': { 
+                ms: { q: "Macam mana nak sahkan idea laku?", a: "Jangan tanya kawan atau keluarga. Gunakan **Validation Funnel**: Lihat Google Trends, kumpul senarai emel awal (The Waitlist Method) menggunakan landing page, atau lancar Crowdfunding (Kickstarter). Jika orang mahu beri duit, idea tu terbukti!" },
+                en: { q: "How to validate a product idea?", a: "Don't ask friends or family. Use a **Validation Funnel**: Check Google Trends, collect early emails (Waitlist Method) using a landing page, or launch Crowdfunding (Kickstarter). If people pay, the idea is validated!" }
+            }
+        };
+
+        function toggleChat() { chatWidget.classList.toggle('active'); }
+        
+        function askFaq(id) {
+            const langKey = isEnglish ? 'en' : 'ms';
+            const userMsg = faqData[id][langKey].q;
+            const botMsg = faqData[id][langKey].a;
+            
+            appendMessage(userMsg, 'user');
+            chatHistory.push({ role: "user", parts: [{ text: userMsg }] });
+            
+            document.getElementById('chatOptions').style.display = 'none';
+            setTimeout(() => {
+                appendMessage(botMsg, 'bot');
+                chatHistory.push({ role: "model", parts: [{ text: botMsg }] });
+                document.getElementById('chatOptions').style.display = 'flex'; 
+            }, 600);
+        }
+
+        function appendMessage(text, sender) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `chat-msg ${sender === 'user' ? 'user-msg' : 'bot-msg'}`;
+            msgDiv.innerHTML = text;
+            chatBody.appendChild(msgDiv);
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }
+
+        function handleChatKeyPress(e) {
+            if (e.key === 'Enter') {
+                sendCustomMessage();
+            }
+        }
+
+        async function sendCustomMessage() {
+            const inputField = document.getElementById('chatInput');
+            const message = inputField.value.trim();
+            if (!message) return;
+
+            appendMessage(message, 'user');
+            inputField.value = '';
+            
+            const typingIndicatorId = 'typing-' + Date.now();
+            const typingDiv = document.createElement('div');
+            typingDiv.id = typingIndicatorId;
+            typingDiv.className = 'chat-msg bot-msg';
+            typingDiv.innerHTML = isEnglish ? '<span class="opacity-70 animate-pulse">Thinking...</span>' : '<span class="opacity-70 animate-pulse">Berfikir...</span>';
+            chatBody.appendChild(typingDiv);
+            chatBody.scrollTop = chatBody.scrollHeight;
+
+            chatHistory.push({ role: "user", parts: [{ text: message }] });
+
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            
+            const systemPromptText = isEnglish 
+                ? "You are a TVET Product Design Assistant named 'Gemini AI'. Answer trainee questions concisely, friendly, and accurately. Refer to SCAMPER concepts, Thermal Expansion, or Sourcing practices if relevant. Reply in max 3 sentences using English."
+                : "Anda adalah Asisten Reka Bentuk Produk TVET bernama 'Gemini AI'. Jawab soalan pelatih dengan ringkas, mesra, dan tepat. Rujuk kepada konsep SCAMPER, Pengembangan Terma (Thermal Expansion), atau amalan pencarian pembekal (Sourcing) jika relevan. Jawab dalam maksimum 3 ayat sahaja menggunakan Bahasa Melayu.";
+
+            const payload = {
+                contents: chatHistory,
+                systemInstruction: { parts: [{ text: systemPromptText }] }
+            };
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                document.getElementById(typingIndicatorId)?.remove();
+
+                const result = await response.json();
+                const candidate = result.candidates?.[0];
+                
+                if (candidate && candidate.content?.parts?.[0]?.text) {
+                    const botReply = candidate.content.parts[0].text;
+                    appendMessage(botReply, 'bot');
+                    chatHistory.push({ role: "model", parts: [{ text: botReply }] });
+                } else {
+                    appendMessage(isEnglish ? "Sorry, I cannot process that info right now." : "Maaf, saya tidak dapat memproses maklumat tersebut sekarang.", 'bot');
+                }
+            } catch (error) {
+                document.getElementById(typingIndicatorId)?.remove();
+                appendMessage(isEnglish ? "Sorry, AI network connection issue." : "Maaf, terdapat masalah sambungan ke rangkaian AI.", 'bot');
+            }
+        }
+
+        async function generateProductAnalysis() {
+            const product = document.getElementById('productInput').value.trim();
+            const problem = document.getElementById('problemInput').value.trim();
+            const errorDiv = document.getElementById('aiInputError');
+            
+            if (!product || !problem) {
+                errorDiv.innerText = isEnglish ? "Please fill in both fields to run diagnosis." : "Sila masukkan kedua-dua ruangan untuk menjalankan diagnosis.";
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+            errorDiv.classList.add('hidden');
+
+            document.getElementById('aiOutput').classList.add('hidden');
+            document.getElementById('aiLoading').classList.remove('hidden');
+            document.getElementById('btnGenerate').disabled = true;
+
+            const apiKey = ""; 
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const systemPromptMS = `Anda adalah Pakar Reka Bentuk Produk dan Inovasi.
+Tugas anda menjana idea penambahbaikan prototaip menggunakan kaedah S.C.A.M.P.E.R.
+Jawab dalam Bahasa Melayu yang profesional, ringkas, dan praktikal.
+Format jawapan MESTI dalam format HTML (hanya elemen HTML bersih, tanpa backticks Markdown) merangkumi struktur berikut:
+<h3>📌 Parameter & Analisis Keselamatan</h3><p>[Ulasan ringkas tentang kelemahan material/fungsi dan analogi jika perlu]</p>
+<h3>🛠️ Cadangan Transformasi S.C.A.M.P.E.R</h3><ul><li><strong>[Nama Elemen SCAMPER]:</strong> [Huraian Inovasi]</li></ul> (Pilih 3-4 elemen SCAMPER yang paling relevan untuk diolah)
+<h3>⭐ Arahan Tugasan Pelatih</h3><p>[Satu perenggan cadangan aktiviti amali berbentuk prototaip 'Level 1' (kadbod/span) berasaskan idea di atas]</p>`;
+
+            const systemPromptEN = `You are a Product Design and Innovation Expert.
+Your task is to generate prototype improvement ideas using the S.C.A.M.P.E.R method.
+Answer in professional, concise, and practical English.
+The response format MUST be in clean HTML (only HTML elements, no Markdown backticks) including this structure:
+<h3>📌 Parameter & Safety Analysis</h3><p>[Brief review of material/functional flaws and analogy if needed]</p>
+<h3>🛠️ S.C.A.M.P.E.R Transformation Suggestions</h3><ul><li><strong>[SCAMPER Element Name]:</strong> [Innovation Description]</li></ul> (Choose 3-4 most relevant SCAMPER elements)
+<h3>⭐ Trainee Assignment Instruction</h3><p>[One paragraph suggesting a 'Level 1' practical prototype activity (cardboard/foam) based on the idea above]</p>`;
+
+            const userPrompt = isEnglish ? `Product: ${product}\nCurrent Flaw: ${problem}` : `Produk: ${product}\nMasalah Semasa: ${problem}`;
+            const systemText = isEnglish ? systemPromptEN : systemPromptMS;
+
+            const payload = {
+                contents: [{ parts: [{ text: userPrompt }] }],
+                systemInstruction: { parts: [{ text: systemText }] },
+                generationConfig: { temperature: 0.7 }
+            };
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const result = await response.json();
+                const candidate = result.candidates?.[0];
+
+                if (candidate && candidate.content?.parts?.[0]?.text) {
+                    let htmlOutput = candidate.content.parts[0].text;
+                    htmlOutput = htmlOutput.replace(/```html/gi, '').replace(/```/g, ''); 
+                    document.getElementById('aiOutputContent').innerHTML = htmlOutput;
+                } else {
+                    document.getElementById('aiOutputContent').innerHTML = isEnglish ? "<p class='text-red-400'>Error processing Gemini data. Please regenerate.</p>" : "<p class='text-red-400'>Ralat semasa memproses data daripada Gemini. Sila cuba menjana semula.</p>";
+                }
+            } catch (error) {
+                console.error("Gemini API Error:", error);
+                document.getElementById('aiOutputContent').innerHTML = isEnglish ? "<p class='text-red-400'>Failed to connect to AI server. Please check internet.</p>" : "<p class='text-red-400'>Gagal menyambung ke pelayan AI. Sila pastikan peranti anda mempunyai sambungan internet.</p>";
+            } finally {
+                document.getElementById('aiLoading').classList.add('hidden');
+                document.getElementById('aiOutput').classList.remove('hidden');
+                document.getElementById('btnGenerate').disabled = false;
+            }
+        }
+
+        function copyAIOutput() {
+            const content = document.getElementById('aiOutputContent').innerText;
+            if (!content.trim()) return;
+            const temp = document.createElement('textarea'); temp.value = content; document.body.appendChild(temp); temp.select(); document.execCommand('copy'); document.body.removeChild(temp);
+            const btn = document.getElementById('copyBtn'); const ori = btn.innerHTML;
+            btn.innerHTML = isEnglish 
+                ? `<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg><span>Copied!</span>`
+                : `<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg><span>Disalin!</span>`;
+            setTimeout(() => { btn.innerHTML = ori; }, 2500);
+        }
+        
+        const observerOptions = { threshold: 0.15 };
+        const observer = new IntersectionObserver((entries) => { entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('active'); }}); }, observerOptions);
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>
